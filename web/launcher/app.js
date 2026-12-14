@@ -27,15 +27,16 @@ function focusTile(i){
 }
 function escapeHTML(s){const d=document.createElement("div");d.textContent=s||"";return d.innerHTML}
 function openApp(i){if(reorder)return;window.open(apps[i].url,"tv_player")}
+const isSelectKey=e=>e.key==="Enter"||e.key===" "||e.key==="NumpadEnter";
 document.addEventListener("keydown",e=>{
  if(e.repeat)return;
  if(!apps.length)return;
  if(e.key==="ArrowLeft"){e.preventDefault();focusTile((index-1+apps.length)%apps.length)}
  if(e.key==="ArrowRight"){e.preventDefault();focusTile((index+1)%apps.length)}
  if(e.key==="Escape"&&reorder){apps=[...startApps];reorder=false;render()}
- if(e.key==="Enter"){if(reorder){finishReorder()}else{timer=setTimeout(()=>{startReorder()},550)}}
+ if(isSelectKey(e)){e.preventDefault();if(reorder){finishReorder()}else{timer=setTimeout(()=>{startReorder()},550)}}
 });
-document.addEventListener("keyup",e=>{if(e.key==="Enter"&&timer){clearTimeout(timer);timer=null;if(!reorder)openApp(index)}});
+document.addEventListener("keyup",e=>{if(isSelectKey(e)&&timer){clearTimeout(timer);timer=null;if(!reorder)openApp(index)}});
 function startReorder(){startApps=[...apps];reorder=true;render()}
 async function finishReorder(){reorder=false;const ids=apps.map(a=>a.id);await fetch("/api/apps/reorder",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids})});render()}
 load();
