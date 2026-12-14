@@ -1,6 +1,7 @@
 services:
   launcher:
-    build: .
+    image: ghcr.io/snappond/tv-carousel-launcher:v0.0.1
+    pull_policy: always
     ports:
       - "8080:8080"
     environment:
