@@ -1,0 +1,3 @@
+launcher
+*.db
+__pycache__/

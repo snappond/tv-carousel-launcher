@@ -1,0 +1,19 @@
+services:
+  launcher:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      DATA_DIR: "/data"
+      PRESETS_DIR: "/app/presets"
+    volumes:
+      - launcher-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/launcher", "--healthcheck"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+volumes:
+  launcher-data:
