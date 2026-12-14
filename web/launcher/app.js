@@ -7,14 +7,31 @@ function render(){
  app.innerHTML=`<div class="carousel">${apps.map((a,i)=>`<article class="tile ${i===index?"focused":""} ${reorder?"reorder":""}" data-index="${i}" tabindex="-1"><img src="/api/icons/default.svg" alt=""><strong>${escapeHTML(a.name)}</strong></article>`).join("")}</div>`;
  app.querySelectorAll(".tile").forEach(el=>{el.onmouseenter=()=>focusTile(+el.dataset.index);el.onclick=()=>openApp(+el.dataset.index);el.oncontextmenu=e=>e.preventDefault()});
 }
-function focusTile(i){index=i;app.querySelectorAll(".tile").forEach((el,j)=>el.classList.toggle("focused",j===index))}
+function focusTile(i){
+ index=i;
+ let focused;
+ app.querySelectorAll(".tile").forEach((el,j)=>{
+  const isFocused=j===index;
+  el.classList.toggle("focused",isFocused);
+  if(isFocused)focused=el;
+ });
+ if(!focused)return;
+ const carousel=focused.parentElement;
+ const tileRect=focused.getBoundingClientRect();
+ const carouselRect=carousel.getBoundingClientRect();
+ const edge=16;
+ const left=carouselRect.left+edge-tileRect.left;
+ const right=tileRect.right-(carouselRect.right-edge);
+ if(left>0)carousel.scrollBy({left:-left,behavior:"smooth"});
+ else if(right>0)carousel.scrollBy({left:right,behavior:"smooth"});
+}
 function escapeHTML(s){const d=document.createElement("div");d.textContent=s||"";return d.innerHTML}
 function openApp(i){if(reorder)return;window.open(apps[i].url,"tv_player")}
 document.addEventListener("keydown",e=>{
  if(e.repeat)return;
  if(!apps.length)return;
- if(e.key==="ArrowLeft"){e.preventDefault();index=(index-1+apps.length)%apps.length;render()}
- if(e.key==="ArrowRight"){index=(index+1)%apps.length;render()}
+ if(e.key==="ArrowLeft"){e.preventDefault();focusTile((index-1+apps.length)%apps.length)}
+ if(e.key==="ArrowRight"){e.preventDefault();focusTile((index+1)%apps.length)}
  if(e.key==="Escape"&&reorder){apps=[...startApps];reorder=false;render()}
  if(e.key==="Enter"){if(reorder){finishReorder()}else{timer=setTimeout(()=>{startReorder()},550)}}
 });

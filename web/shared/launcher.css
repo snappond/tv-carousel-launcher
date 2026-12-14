@@ -1,0 +1,17 @@
+.carousel {
+  gap: 32px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 38px 72px;
+  scrollbar-width: none;
+}
+
+.carousel::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .carousel {
+    gap: 24px;
+  }
+}
