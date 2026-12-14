@@ -43,6 +43,13 @@ type Server struct {
 	presets    []Preset
 }
 
+const (
+	defaultPort         = "8080"
+	defaultDataDir      = "/data"
+	defaultPresetsDir   = "/app/presets"
+	defaultUploadSizeMB = 5
+)
+
 type Preset struct {
 	Name       string `json:"name"`
 	URL        string `json:"url"`
@@ -72,6 +79,13 @@ func env(name, fallback string) string {
 		return v
 	}
 	return fallback
+}
+
+func uploadLimitMB() int {
+	if value, err := strconv.Atoi(env("MAX_UPLOAD_SIZE_MB", strconv.Itoa(defaultUploadSizeMB))); err == nil && value > 0 {
+		return value
+	}
+	return defaultUploadSizeMB
 }
 
 func trimFullWidth(s string) string {
@@ -147,12 +161,27 @@ func (s *Server) listApps(w http.ResponseWriter, enabledOnly bool) {
 		a.Enabled = en == 1
 		apps = append(apps, a)
 	}
+	if err := rows.Err(); err != nil {
+		writeError(w, 500, "INTERNAL_ERROR", "一覧の取得に失敗しました", nil)
+		return
+	}
 	writeJSON(w, apps)
 }
 
 func writeJSON(w http.ResponseWriter, v any) {
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(v)
+}
+
+func requireMethod(w http.ResponseWriter, r *http.Request, methods ...string) bool {
+	for _, method := range methods {
+		if r.Method == method {
+			return true
+		}
+	}
+	w.Header().Set("Allow", strings.Join(methods, ", "))
+	writeError(w, http.StatusMethodNotAllowed, "METHOD_NOT_ALLOWED", "許可されていないHTTPメソッドです", nil)
+	return false
 }
 
 func (s *Server) findByURL(url string) (App, bool, error) {
@@ -521,12 +550,7 @@ func (s *Server) handleCSVImport(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusMethodNotAllowed)
 		return
 	}
-	maxMB := 5
-	if v := env("MAX_UPLOAD_SIZE_MB", "5"); v != "" {
-		if n, e := strconv.Atoi(v); e == nil {
-			maxMB = n
-		}
-	}
+	maxMB := uploadLimitMB()
 	r.Body = http.MaxBytesReader(w, r.Body, int64(maxMB)*1024*1024)
 	if err := r.ParseMultipartForm(int64(maxMB) * 1024 * 1024); err != nil {
 		writeError(w, 413, "UPLOAD_TOO_LARGE", "ファイルサイズが上限を超えています", nil)
@@ -666,12 +690,7 @@ func (s *Server) handleIconUpload(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusMethodNotAllowed)
 		return
 	}
-	maxMB := 5
-	if v := env("MAX_UPLOAD_SIZE_MB", "5"); v != "" {
-		if n, e := strconv.Atoi(v); e == nil {
-			maxMB = n
-		}
-	}
+	maxMB := uploadLimitMB()
 	r.Body = http.MaxBytesReader(w, r.Body, int64(maxMB)*1024*1024)
 	if err := r.ParseMultipartForm(int64(maxMB) * 1024 * 1024); err != nil {
 		writeError(w, 413, "UPLOAD_TOO_LARGE", "ファイルサイズが上限を超えています", nil)
@@ -792,7 +811,7 @@ func (s *Server) routes() http.Handler {
 		if r.Method == http.MethodGet {
 			s.listApps(w, true)
 		} else {
-			w.WriteHeader(405)
+			requireMethod(w, r, http.MethodGet)
 		}
 	})
 	mux.HandleFunc("/api/apps", s.handleApps)
@@ -832,7 +851,7 @@ func (s *Server) routes() http.Handler {
 
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "--healthcheck" {
-		port := env("PORT", "8080")
+		port := env("PORT", defaultPort)
 		resp, err := http.Get("http://127.0.0.1:" + port + "/healthz")
 		if err != nil {
 			os.Exit(1)
@@ -843,9 +862,9 @@ func main() {
 		}
 		os.Exit(0)
 	}
-	port := env("PORT", "8080")
-	dataDir := env("DATA_DIR", "/data")
-	presetsDir := env("PRESETS_DIR", "/app/presets")
+	port := env("PORT", defaultPort)
+	dataDir := env("DATA_DIR", defaultDataDir)
+	presetsDir := env("PRESETS_DIR", defaultPresetsDir)
 	if err := os.MkdirAll(filepath.Join(dataDir, "icons"), 0755); err != nil {
 		log.Fatal(err)
 	}
@@ -853,6 +872,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	defer db.Close()
 	db.SetMaxOpenConns(1)
 	if err := migrate(db); err != nil {
 		log.Fatal(err)
