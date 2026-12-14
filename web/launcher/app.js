@@ -1,6 +1,5 @@
 let apps=[],index=0,reorder=false,startApps=[],timer=null;
 const app=document.getElementById("app");
-window.onbeforeunload=(e)=>{e.preventDefault();e.returnValue=""};
 async function load(){const r=await fetch("/api/launcher");apps=await r.json();render()}
 function render(){
  if(!apps.length){const lang=currentLang();app.innerHTML=`<div class="empty"><h2>${i18n[lang].empty}</h2><div><a class="button" href="/admin/#presets">${i18n[lang].presetAdd}</a> <a class="button" href="/admin/">${i18n[lang].admin}</a></div></div>`;return}

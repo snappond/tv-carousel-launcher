@@ -9,7 +9,7 @@ docker compose up -d
 ```
 
 `http://localhost:8080/` を開きます。管理画面は `http://localhost:8080/admin/` です。
-ComposeはGHCRの`ghcr.io/snappond/tv-carousel-launcher:v0.0.2`を利用します。
+ComposeはGHCRの`ghcr.io/snappond/tv-carousel-launcher:v0.0.3`を利用します。
 
 ## ソースからの開発起動
 
