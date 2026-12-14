@@ -6,8 +6,9 @@ function render(){
  if(!apps.length){const lang=currentLang();app.innerHTML=`<div class="empty"><h2>${i18n[lang].empty}</h2><div><a class="button" href="/admin/#presets">${i18n[lang].presetAdd}</a> <a class="button" href="/admin/">${i18n[lang].admin}</a></div></div>`;return}
  index=Math.max(0,Math.min(index,apps.length-1));
  app.innerHTML=`<div class="carousel">${apps.map((a,i)=>`<article class="tile ${i===index?"focused":""} ${reorder?"reorder":""}" data-index="${i}" tabindex="-1"><img src="/api/icons/default.svg" alt=""><strong>${escapeHTML(a.name)}</strong></article>`).join("")}</div>`;
- app.querySelectorAll(".tile").forEach(el=>{el.onmouseenter=()=>{index=+el.dataset.index;render()};el.onclick=()=>openApp(+el.dataset.index);el.oncontextmenu=e=>e.preventDefault()});
+ app.querySelectorAll(".tile").forEach(el=>{el.onmouseenter=()=>focusTile(+el.dataset.index);el.onclick=()=>openApp(+el.dataset.index);el.oncontextmenu=e=>e.preventDefault()});
 }
+function focusTile(i){index=i;app.querySelectorAll(".tile").forEach((el,j)=>el.classList.toggle("focused",j===index))}
 function escapeHTML(s){const d=document.createElement("div");d.textContent=s||"";return d.innerHTML}
 function openApp(i){if(reorder)return;window.open(apps[i].url,"tv_player")}
 document.addEventListener("keydown",e=>{
