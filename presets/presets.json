@@ -1,7 +1,7 @@
 [
   {"name":"TVer ライブ","url":"https://tver.jp/live","icon_url":"","category":"登録不要"},
   {"name":"ABEMA","url":"https://abema.tv/","icon_url":"","category":"登録不要"},
-  {"name":"YouTube","url":"https://www.youtube.com/tv","icon_url":"","category":"登録不要"},
+  {"name":"YouTube","url":"https://www.youtube.com/","icon_url":"","category":"登録不要"},
   {"name":"TVer 見逃し","url":"https://tver.jp/","icon_url":"","category":"登録不要"},
   {"name":"Lemino","url":"https://lemino.docomo.ne.jp/","icon_url":"","category":"無料（一部登録）"},
   {"name":"Prime Video","url":"https://www.amazon.co.jp/gp/video/storefront","icon_url":"","category":"有料"},

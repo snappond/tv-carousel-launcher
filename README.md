@@ -9,7 +9,9 @@ docker compose up -d
 ```
 
 `http://localhost:8080/` を開きます。管理画面は `http://localhost:8080/admin/` です。
-ComposeはGHCRの`ghcr.io/snappond/tv-carousel-launcher:v0.0.3`を利用します。
+ComposeはGHCRの`ghcr.io/snappond/tv-carousel-launcher:v0.0.4`を利用します。
+YouTubeの`/tv`はYouTube側で通常ページへ転送されるため、標準プリセットは`https://www.youtube.com/`を使用します。
+既に`https://www.youtube.com/tv`で登録している場合、保存済みデータは自動変更されないため、管理画面からURLを`https://www.youtube.com/`へ編集してください。
 
 ## ソースからの開発起動
 
